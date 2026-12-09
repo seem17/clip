@@ -3,6 +3,8 @@ import AppKit
 import CoreGraphics
 
 public struct PasteHelper {
+    private static var didRequestAccessibility = false
+
     public static func pasteItem(_ item: ClipItem, previouslyActiveApp: NSRunningApplication? = nil) {
         ClipboardManager.shared.copyToPasteboard(item: item)
 
@@ -17,6 +19,17 @@ public struct PasteHelper {
 
         // Simulate Cmd+V only if autoPaste is enabled
         guard ClipSettings.shared.autoPaste else { return }
+
+        // Without Accessibility the synthetic ⌘V is silently dropped. The item is
+        // already on the clipboard, so ask for the permission once per session.
+        guard isAccessibilityGranted else {
+            if !didRequestAccessibility {
+                didRequestAccessibility = true
+                let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
+                _ = AXIsProcessTrustedWithOptions(options)
+            }
+            return
+        }
 
         // Delay to allow frontmost app to regain window server key focus
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {

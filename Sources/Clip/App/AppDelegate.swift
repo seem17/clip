@@ -11,10 +11,36 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private let launchAtLoginManager = LaunchAtLoginManager.shared
     private var cancellables = Set<AnyCancellable>()
 
+    private let kHasLaunchedBefore = "clip_hasLaunchedBefore"
+
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        // A second copy (another install location, or the login item racing a manual
+        // launch) would add a second menu bar icon and fail to get the hotkey.
+        if let bundleID = Bundle.main.bundleIdentifier,
+           NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+               .contains(where: { $0 != NSRunningApplication.current }) {
+            NSApp.terminate(nil)
+            return
+        }
+
         setupStatusItem()
         setupPanel()
         setupHotkey()
+
+        // Clip has no Dock icon or window, so introduce it once: Settings shows the
+        // shortcut and the Accessibility permission auto-paste needs.
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: kHasLaunchedBefore) {
+            defaults.set(true, forKey: kHasLaunchedBefore)
+            showSettingsWindow()
+        }
+    }
+
+    // Opening Clip again from Finder, Launchpad or Spotlight while it runs. Always show
+    // Settings: `flag` is unreliable here, since the menu bar item's window can count as visible.
+    public func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showSettingsWindow()
+        return false
     }
 
     // MARK: - Menubar Status Item
