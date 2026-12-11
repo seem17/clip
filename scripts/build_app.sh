@@ -1,49 +1,28 @@
 #!/usr/bin/env bash
-set -e
+# Build Clip.app with Xcode (Release) into build/Clip.app.
+set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$DIR"
 
-echo "🔨 Building Clip for macOS..."
+echo "🔨 Building Clip (Release) with xcodebuild..."
+xcodebuild -project Clip.xcodeproj -scheme Clip -configuration Release \
+    -derivedDataPath build/DerivedData -allowProvisioningUpdates build | tail -n 5
 
-export CLANG_MODULE_CACHE_PATH="${DIR}/../.cache/clang"
-export SWIFT_MODULE_CACHE_PATH="${DIR}/../.cache/swift"
-mkdir -p "$CLANG_MODULE_CACHE_PATH" "$SWIFT_MODULE_CACHE_PATH"
-
-swift build -c release --disable-sandbox
-
-APP_NAME="Clip"
-APP_BUNDLE="${DIR}/build/${APP_NAME}.app"
-CONTENTS="${APP_BUNDLE}/Contents"
-MACOS="${CONTENTS}/MacOS"
-RESOURCES="${CONTENTS}/Resources"
-
-echo "📦 Assembling ${APP_NAME}.app bundle..."
+APP_BUNDLE="${DIR}/build/Clip.app"
 rm -rf "$APP_BUNDLE"
-mkdir -p "$MACOS" "$RESOURCES"
+cp -R build/DerivedData/Build/Products/Release/Clip.app "$APP_BUNDLE"
+echo "✅ Built ${APP_BUNDLE}"
+codesign -d --entitlements - "$APP_BUNDLE" 2>/dev/null | grep -A1 app-sandbox || true
 
-cp .build/release/Clip "${MACOS}/${APP_NAME}"
-cp Sources/Clip/Resources/Info.plist "${CONTENTS}/Info.plist"
-
-if [ -f "Sources/Clip/Resources/AppIcon.icns" ]; then
-    cp Sources/Clip/Resources/AppIcon.icns "${RESOURCES}/AppIcon.icns"
-fi
-
-echo "🔏 Signing ${APP_NAME}.app with stable identifier..."
-codesign --force --deep --sign - --identifier "com.clip.app" -r="designated => identifier \"com.clip.app\"" "$APP_BUNDLE"
-
-echo "✅ Successfully built ${APP_BUNDLE}!"
-
-if [ "$1" = "--install" ]; then
+if [ "${1:-}" = "--install" ]; then
     DEST="${HOME}/Applications"
     mkdir -p "$DEST"
-    echo "📲 Installing to ${DEST}/${APP_NAME}.app..."
-    rm -rf "${DEST}/${APP_NAME}.app"
+    rm -rf "${DEST}/Clip.app"
     cp -R "$APP_BUNDLE" "${DEST}/"
-    echo "🎉 Installed to ${DEST}/${APP_NAME}.app!"
+    echo "🎉 Installed to ${DEST}/Clip.app"
 fi
 
-if [ "$1" = "--run" ] || [ "$2" = "--run" ]; then
-    echo "🚀 Launching ${APP_NAME}.app..."
+if [ "${1:-}" = "--run" ] || [ "${2:-}" = "--run" ]; then
     open "$APP_BUNDLE"
 fi

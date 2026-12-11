@@ -1,0 +1,16 @@
+// Signing for Clip (com.seem.clip).
+//
+// Set DEVELOPMENT_TEAM to your 10-character Apple Developer Team ID
+// (developer.apple.com > Account > Membership details), or pick the team in
+// Xcode > Clip target > Signing & Capabilities, which writes the same value.
+// Automatic signing uses "Apple Development" for Run and switches to
+// "Apple Distribution" + a Mac App Store profile when you Archive > Distribute.
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+PRODUCT_BUNDLE_IDENTIFIER = com.seem.clip
+CODE_SIGN_ENTITLEMENTS = Config/Clip.entitlements
+ENABLE_APP_SANDBOX = YES
+ENABLE_HARDENED_RUNTIME = YES
+
+// Optional, untracked per-machine override (e.g. DEVELOPMENT_TEAM = ABCDE12345).
+#include? "Signing.local.xcconfig"

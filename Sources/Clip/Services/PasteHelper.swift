@@ -25,6 +25,12 @@ public struct PasteHelper {
     }
 
     public static func simulateCmdV() {
+        // Posting synthetic key events needs the user's Accessibility grant (the
+        // "post event" TCC service). Without it CGEvent.post is silently dropped.
+        guard CGPreflightPostEventAccess() else {
+            NSLog("Clip: auto-paste skipped, post-event (Accessibility) access not granted")
+            return
+        }
         guard let source = CGEventSource(stateID: .combinedSessionState) else { return }
 
         // Key code 9 is 'v' / 'V'
@@ -44,12 +50,13 @@ public struct PasteHelper {
     }
 
     public static var isAccessibilityGranted: Bool {
-        return AXIsProcessTrusted()
+        return AXIsProcessTrusted() || CGPreflightPostEventAccess()
     }
 
     public static func promptForAccessibility() {
         let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
         _ = AXIsProcessTrustedWithOptions(options)
+        _ = CGRequestPostEventAccess()
 
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         NSWorkspace.shared.open(url)
