@@ -1,4 +1,4 @@
-.PHONY: all app run install dmg clean icon
+.PHONY: all app run install dmg archive open clean icon
 
 all: app
 
@@ -11,13 +11,21 @@ run:
 install:
 	@./scripts/build_app.sh --install
 
+# Signed Mac App Store .pkg in build/export (no upload).
+archive:
+	@./scripts/archive_appstore.sh
+
 dmg:
 	@./scripts/create_dmg.sh
 
+open:
+	@open Clip.xcodeproj
+
+ICONSET := Sources/Clip/Resources/Assets.xcassets/AppIcon.appiconset
 icon:
-	@swift -module-cache-path ../.cache scripts/generate_icon.swift
-	@iconutil -c icns AppIcon.iconset -o Sources/Clip/Resources/AppIcon.icns
+	@swift scripts/generate_icon.swift
+	@cp AppIcon.iconset/*.png $(ICONSET)/
 	@rm -rf AppIcon.iconset
 
 clean:
-	@rm -rf .build build
+	@rm -rf build
