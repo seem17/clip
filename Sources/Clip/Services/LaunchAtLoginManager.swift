@@ -6,7 +6,7 @@ public final class LaunchAtLoginManager: ObservableObject {
 
     @Published public private(set) var isEnabled: Bool = false
 
-    private let launchAgentIdentifier = "com.clip.app.launcher"
+    private let launchAgentIdentifier = "com.seem.clip.launcher"
     private var launchAgentPlistURL: URL {
         let home = FileManager.default.homeDirectoryForCurrentUser
         return home.appendingPathComponent("Library/LaunchAgents/\(launchAgentIdentifier).plist")

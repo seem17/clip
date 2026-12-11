@@ -161,9 +161,9 @@ public struct SettingsView: View {
                             subtitle: "Width of the floating list palette"
                         ) {
                             Picker("", selection: $settings.windowWidth) {
-                                Text("Compact (300 px)").tag(CGFloat(300))
-                                Text("Standard (340 px)").tag(CGFloat(340))
-                                Text("Wide (400 px)").tag(CGFloat(400))
+                                ForEach(ClipSettings.widthPresets, id: \.value) { preset in
+                                    Text("\(preset.label) (\(Int(preset.value)) px)").tag(preset.value)
+                                }
                             }
                             .pickerStyle(.menu)
                             .frame(width: 160)
@@ -177,9 +177,9 @@ public struct SettingsView: View {
                             subtitle: "Height of the floating list palette"
                         ) {
                             Picker("", selection: $settings.windowHeight) {
-                                Text("Small (360 px)").tag(CGFloat(360))
-                                Text("Medium (420 px)").tag(CGFloat(420))
-                                Text("Large (500 px)").tag(CGFloat(500))
+                                ForEach(ClipSettings.heightPresets, id: \.value) { preset in
+                                    Text("\(preset.label) (\(Int(preset.value)) px)").tag(preset.value)
+                                }
                             }
                             .pickerStyle(.menu)
                             .frame(width: 160)

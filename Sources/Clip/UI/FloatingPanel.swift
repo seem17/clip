@@ -98,7 +98,8 @@ public final class FloatingPanel: NSPanel {
 
     private func setupKeyboardMonitoring() {
         localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-            guard let self = self, self.isVisible else { return event }
+            // Only while the panel has focus: the Settings window needs these keys too
+            guard let self = self, self.isVisible, self.isKeyWindow else { return event }
 
             switch event.keyCode {
             case 126: // Up arrow

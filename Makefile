@@ -11,13 +11,13 @@ run:
 install:
 	@./scripts/build_app.sh --install
 
+# Set SIGN_IDENTITY and NOTARY_PROFILE for a notarized release (see README)
 dmg:
 	@./scripts/create_dmg.sh
 
+# Re-render AppIcon.icns and docs/icon.png after editing AppIcon.icon in Icon Composer
 icon:
-	@swift -module-cache-path ../.cache scripts/generate_icon.swift
-	@iconutil -c icns AppIcon.iconset -o Sources/Clip/Resources/AppIcon.icns
-	@rm -rf AppIcon.iconset
+	@swift scripts/export_icon.swift
 
 clean:
 	@rm -rf .build build
