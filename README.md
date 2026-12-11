@@ -91,5 +91,11 @@ Clip/
 
 ---
 
+## 🍎 Mac App Store
+
+See [APPSTORE.md](APPSTORE.md) for the signed, sandboxed build (`make appstore`) and the submission checklist.
+
+---
+
 ## 📄 License
 MIT License.

@@ -1,78 +1,35 @@
 import Foundation
 import ServiceManagement
 
+/// Launch-at-login via `SMAppService.mainApp`, the only mechanism allowed for
+/// sandboxed Mac App Store apps (writing a LaunchAgent plist is not).
 public final class LaunchAtLoginManager: ObservableObject {
     public static let shared = LaunchAtLoginManager()
 
     @Published public private(set) var isEnabled: Bool = false
 
-    private let launchAgentIdentifier = "com.clip.app.launcher"
-    private var launchAgentPlistURL: URL {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent("Library/LaunchAgents/\(launchAgentIdentifier).plist")
-    }
-
     private init() {
-        self.isEnabled = checkLaunchAtLoginStatus()
+        refresh()
     }
 
     public func setLaunchAtLogin(enabled: Bool) {
-        if #available(macOS 13.0, *) {
-            do {
-                if enabled {
-                    if SMAppService.mainApp.status != .enabled {
-                        try SMAppService.mainApp.register()
-                    }
-                } else {
-                    if SMAppService.mainApp.status == .enabled {
-                        try SMAppService.mainApp.unregister()
-                    }
+        do {
+            if enabled {
+                if SMAppService.mainApp.status != .enabled {
+                    try SMAppService.mainApp.register()
                 }
-                self.isEnabled = (SMAppService.mainApp.status == .enabled)
-                if self.isEnabled == enabled {
-                    return
+            } else {
+                if SMAppService.mainApp.status == .enabled {
+                    try SMAppService.mainApp.unregister()
                 }
-            } catch {
-                print("SMAppService toggle failed: \(error). Falling back to LaunchAgent...")
             }
+        } catch {
+            print("SMAppService toggle failed: \(error)")
         }
-
-        // Fallback: Manage user LaunchAgent plist
-        toggleLaunchAgent(enabled: enabled)
-        self.isEnabled = enabled
+        refresh()
     }
 
-    private func checkLaunchAtLoginStatus() -> Bool {
-        if #available(macOS 13.0, *) {
-            if SMAppService.mainApp.status == .enabled {
-                return true
-            }
-        }
-        return FileManager.default.fileExists(atPath: launchAgentPlistURL.path)
-    }
-
-    private func toggleLaunchAgent(enabled: Bool) {
-        let fileManager = FileManager.default
-        if enabled {
-            let appBundlePath = Bundle.main.bundlePath
-            let executablePath = Bundle.main.executablePath ?? (appBundlePath + "/Contents/MacOS/Clip")
-
-            let plistContent: [String: Any] = [
-                "Label": launchAgentIdentifier,
-                "ProgramArguments": [executablePath],
-                "RunAtLoad": true,
-                "KeepAlive": false,
-                "ProcessType": "Interactive"
-            ]
-
-            let dir = launchAgentPlistURL.deletingLastPathComponent()
-            try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
-
-            if let data = try? PropertyListSerialization.data(fromPropertyList: plistContent, format: .xml, options: 0) {
-                try? data.write(to: launchAgentPlistURL)
-            }
-        } else {
-            try? fileManager.removeItem(at: launchAgentPlistURL)
-        }
+    public func refresh() {
+        isEnabled = (SMAppService.mainApp.status == .enabled)
     }
 }

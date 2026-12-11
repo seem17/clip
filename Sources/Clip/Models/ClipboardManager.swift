@@ -70,22 +70,13 @@ public final class ClipboardManager: ObservableObject {
         let defaultBase = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         var resolvedDir = defaultBase.appendingPathComponent("Clip", isDirectory: true)
 
-        // Verify or fallback if Application Support cannot be created
-        var isDir: ObjCBool = false
-        if !fileManager.fileExists(atPath: resolvedDir.path, isDirectory: &isDir) {
-            do {
-                try fileManager.createDirectory(at: resolvedDir, withIntermediateDirectories: true)
-            } catch {
-                let homeFallback = fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".clip", isDirectory: true)
-                do {
-                    try fileManager.createDirectory(at: homeFallback, withIntermediateDirectories: true)
-                    resolvedDir = homeFallback
-                } catch {
-                    let tmpFallback = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Clip", isDirectory: true)
-                    try? fileManager.createDirectory(at: tmpFallback, withIntermediateDirectories: true)
-                    resolvedDir = tmpFallback
-                }
-            }
+        // In the App Sandbox this resolves inside the app's container, which is always writable.
+        do {
+            try fileManager.createDirectory(at: resolvedDir, withIntermediateDirectories: true)
+        } catch {
+            let tmpFallback = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Clip", isDirectory: true)
+            try? fileManager.createDirectory(at: tmpFallback, withIntermediateDirectories: true)
+            resolvedDir = tmpFallback
         }
 
         self.appSupportURL = resolvedDir
@@ -361,8 +352,8 @@ public final class ClipboardManager: ObservableObject {
         }
 
         if !isDirectory.boolValue {
-            let attrs = try? fileManager.attributesOfItem(atPath: url.path)
-            return (attrs?[.size] as? Int64) ?? 0
+            let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            return Int64(size ?? 0)
         }
 
         // Folder size calculation: recursively accumulate regular file sizes

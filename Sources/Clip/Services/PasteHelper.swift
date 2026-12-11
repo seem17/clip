@@ -43,15 +43,17 @@ public struct PasteHelper {
         keyUp.post(tap: .cgSessionEventTap)
     }
 
+    /// Whether Clip may post the simulated ⌘V. Uses the event-posting access check,
+    /// which (unlike general Accessibility control) is available to sandboxed apps.
     public static var isAccessibilityGranted: Bool {
-        return AXIsProcessTrusted()
+        return CGPreflightPostEventAccess()
     }
 
     public static func promptForAccessibility() {
-        let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-        _ = AXIsProcessTrustedWithOptions(options)
-
-        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
-        NSWorkspace.shared.open(url)
+        // Shows the system prompt once; afterwards the user must enable Clip in System Settings.
+        if !CGRequestPostEventAccess() {
+            let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+            NSWorkspace.shared.open(url)
+        }
     }
 }

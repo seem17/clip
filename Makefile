@@ -1,4 +1,4 @@
-.PHONY: all app run install dmg clean icon
+.PHONY: all app run install dmg appstore clean icon
 
 all: app
 
@@ -10,6 +10,9 @@ run:
 
 install:
 	@./scripts/build_app.sh --install
+
+appstore:
+	@./scripts/build_appstore.sh
 
 dmg:
 	@./scripts/create_dmg.sh
