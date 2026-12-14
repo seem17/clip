@@ -1,4 +1,4 @@
-.PHONY: all app run install dmg clean icon
+.PHONY: all app run install dmg archive open clean icon
 
 all: app
 
@@ -11,13 +11,20 @@ run:
 install:
 	@./scripts/build_app.sh --install
 
+# Signed Mac App Store .pkg in build/export (no upload).
+archive:
+	@./scripts/archive_appstore.sh
+
 # Set SIGN_IDENTITY and NOTARY_PROFILE for a notarized release (see README)
 dmg:
 	@./scripts/create_dmg.sh
 
-# Re-render AppIcon.icns and docs/icon.png after editing AppIcon.icon in Icon Composer
+open:
+	@open Clip.xcodeproj
+
+# Re-render docs/icon.png after editing AppIcon.icon in Icon Composer
 icon:
 	@swift scripts/export_icon.swift
 
 clean:
-	@rm -rf .build build
+	@rm -rf build

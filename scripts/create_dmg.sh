@@ -22,7 +22,7 @@ fi
 ./scripts/build_app.sh
 
 APP_NAME="Clip"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Sources/Clip/Resources/Info.plist)"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "build/${APP_NAME}.app/Contents/Info.plist")"
 STAGING_DIR="${DIR}/build/dmg_staging"
 OUTPUT_DMG="${DIR}/build/${APP_NAME}-${VERSION}.dmg"
 

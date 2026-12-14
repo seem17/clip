@@ -24,7 +24,7 @@ When you press **`⇧⌘V` (Shift + Cmd + V)**, Clip opens **only** a clean, dis
 - **Dedicated Settings Window (`⌘,`)**:
   - Right-click the menubar icon to open Settings.
   - Adjust history limit (10–100 items), toggle auto-paste, enable sound effects, configure palette width and height presets, set text preview line count, or clear history.
-- **Autorun on Boot**: Automatically runs when your Mac turns on via macOS `SMAppService` and `LaunchAgent`.
+- **Autorun on Boot**: Automatically runs when your Mac turns on via macOS `SMAppService`.
 - **Menubar Companion**: Lives unobtrusively in your status bar (`paperclip` icon) with quick access to launch settings, preferences, and quit.
 
 ---
@@ -44,39 +44,37 @@ When you press **`⇧⌘V` (Shift + Cmd + V)**, Clip opens **only** a clean, dis
 
 ## 🚀 Quick Start
 
-### 1. Build and Run
-From the `Clip` directory:
+Clip is an Xcode project (`Clip.xcodeproj`, Xcode 26+), bundle ID `com.seem.clip`, App Sandbox on.
+
+### 1. Set your signing team (once)
+Open `Clip.xcodeproj` → **Clip** target → **Signing & Capabilities** → pick your team,
+or put your Team ID in `Config/Signing.xcconfig` (`DEVELOPMENT_TEAM = ABCDE12345`).
+
+### 2. Build and Run
+Press **⌘R** in Xcode, or:
 ```bash
-make run
-```
-or:
-```bash
-./scripts/build_app.sh --run
+make run        # xcodebuild Release → build/Clip.app, then open it
+make install    # copy to ~/Applications
 ```
 
-### 2. Install to Applications
-To install `Clip.app` into `~/Applications`:
+### 3. Mac App Store build
 ```bash
-make install
+make archive    # signed App Store .pkg in build/export (does not upload)
 ```
+Upload from Xcode Organizer (**Distribute App → App Store Connect**) or Transporter.
 
-### 3. Grant Accessibility (for auto-paste)
-Clip opens its Settings on first launch. Auto-paste sends ⌘V to the app you were using, which macOS only allows once **Clip** is enabled in **System Settings › Privacy & Security › Accessibility**. Without it, picking an item still copies it, and you paste with ⌘V yourself.
-
-### 4. Open in Xcode
-```bash
-open Package.swift
-```
+### 4. Grant Accessibility (for auto-paste)
+Clip opens its Settings on first launch. Auto-paste sends ⌘V to the app you were using, which macOS only allows once **Clip** is enabled in **System Settings › Privacy & Security › Accessibility**. Without it, picking an item still copies it, and you paste with ⌘V yourself. A grant given to an older build (`com.clip.app`) does not carry over.
 
 Building needs Xcode 26 or later (for the Liquid Glass app icon); the app runs on macOS 13 and later, on both Apple silicon and Intel.
 
 ---
 
-## 📦 Releasing
+## 📦 Releasing outside the App Store
 
-`make dmg` builds a universal `Clip.app` and packs it into `build/Clip-<version>.dmg`. Set the version in `Sources/Clip/Resources/Info.plist` (`CFBundleShortVersionString`, and bump `CFBundleVersion`).
+`make dmg` builds a universal `Clip.app` and packs it into `build/Clip-<version>.dmg`. Set the version in Xcode under the **Clip** target (`MARKETING_VERSION`, and bump `CURRENT_PROJECT_VERSION`).
 
-Unsigned builds are fine on your own Mac, but on any other Mac Gatekeeper blocks them until the user approves them in System Settings. To ship a DMG that opens normally:
+Without a signing team the app is signed ad hoc, which is fine on your own Mac, but on any other Mac Gatekeeper blocks it until the user approves it in System Settings. To ship a DMG that opens normally:
 
 1. Join the [Apple Developer Program](https://developer.apple.com/programs/) and create a **Developer ID Application** certificate (Xcode › Settings › Accounts › Manage Certificates).
 2. Save notarization credentials once, using an [app-specific password](https://support.apple.com/102654):
@@ -88,7 +86,7 @@ Unsigned builds are fine on your own Mac, but on any other Mac Gatekeeper blocks
    SIGN_IDENTITY="Developer ID Application: Your Name (YOUR_TEAM_ID)" NOTARY_PROFILE=clip-notary make dmg
    ```
 
-The app icon lives in `Sources/Clip/Resources/AppIcon.icon`; open it in Icon Composer to edit it, then run `make icon` to re-render the fallback `AppIcon.icns` (macOS 13–15) and `docs/icon.png`.
+The app icon lives in `Sources/Clip/Resources/AppIcon.icon`; open it in Icon Composer to edit it, then run `make icon` to re-render `docs/icon.png`. Xcode generates the flat fallback for macOS 13–15 itself.
 
 ---
 
@@ -96,27 +94,32 @@ The app icon lives in `Sources/Clip/Resources/AppIcon.icon`; open it in Icon Com
 
 ```
 Clip/
-├── Package.swift               # Swift Package manifest (macOS 13+)
-├── Makefile                    # Build & run helpers
+├── Clip.xcodeproj              # Xcode project (synchronized folder: Sources/Clip)
+├── Config/
+│   ├── Signing.xcconfig        # Bundle ID, team, sandbox, hardened runtime
+│   ├── Clip.entitlements       # App Sandbox
+│   └── ExportOptions-AppStore.plist
+├── Makefile                    # Build, archive & icon helpers
 ├── scripts/
-│   ├── build_app.sh            # Universal release build, icon compile & signing
+│   ├── build_app.sh            # xcodebuild Release → build/Clip.app
+│   ├── archive_appstore.sh     # Archive + export App Store .pkg (no upload)
 │   ├── create_dmg.sh           # DMG packaging, notarization & stapling
-│   └── export_icon.swift       # Renders AppIcon.icon into AppIcon.icns + docs/icon.png
+│   └── export_icon.swift       # Renders AppIcon.icon into docs/icon.png
 └── Sources/Clip/
     ├── main.swift              # App entry point
     ├── App/
     │   └── AppDelegate.swift   # Status bar item & window controller
     ├── Models/
     │   ├── ClipItem.swift      # Model for text, images, code, colors
-    │   └── ClipboardManager.swift # 30-item clipboard monitor & persistence
+    │   └── ClipboardManager.swift # Clipboard monitor & persistence
+    ├── Resources/
+    │   ├── Info.plist
+    │   ├── AppIcon.icon        # Icon Composer source, compiled by Xcode
+    │   └── container-migration.plist # Moves pre-sandbox history into the container
     ├── Services/
     │   ├── HotkeyManager.swift # Carbon RegisterEventHotKey for ⇧⌘V
-    │   ├── LaunchAtLoginManager.swift # SMAppService & LaunchAgent autorun
+    │   ├── LaunchAtLoginManager.swift # SMAppService login item
     │   └── PasteHelper.swift   # CGEvent direct paste into target app
-    ├── Resources/
-    │   ├── AppIcon.icon        # Icon Composer source (Liquid Glass, macOS 26+)
-    │   ├── AppIcon.icns        # Rendered fallback icon for macOS 13–15
-    │   └── Info.plist
     └── UI/
         ├── FloatingPanel.swift # Frameless liquid glass NSPanel
         ├── ClipboardListView.swift # Pure, minimal list of clipboard items

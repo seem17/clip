@@ -2,5 +2,8 @@
 .build/
 build/
 .swiftpm/
-*.xcodeproj
 AppIcon.iconset/
+xcuserdata/
+*.xcuserstate
+Config/Signing.local.xcconfig
+DerivedData/

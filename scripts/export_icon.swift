@@ -1,15 +1,12 @@
-// Renders the Icon Composer source (AppIcon.icon) into the files that need a
-// flat image:
-//   - Sources/Clip/Resources/AppIcon.icns  fallback for macOS 13–15 (macOS 26+
-//     uses the Liquid Glass icon that build_app.sh compiles into Assets.car)
-//   - docs/icon.png                       README / website logo
+// Renders the Icon Composer source (AppIcon.icon) into docs/icon.png, the
+// README / website logo. The app's own icon needs no export: Xcode compiles
+// AppIcon.icon, including the flat fallback for macOS 13–15.
 //
 // Run from the repository root: `make icon` (needs Xcode 26+ for ictool).
 
 import AppKit
 
 let iconSource = "Sources/Clip/Resources/AppIcon.icon"
-let icnsOutput = "Sources/Clip/Resources/AppIcon.icns"
 let logoOutput = "docs/icon.png"
 
 func fail(_ message: String) -> Never {
@@ -43,8 +40,7 @@ guard FileManager.default.isExecutableFile(atPath: ictool) else {
 
 let workDir = FileManager.default.temporaryDirectory
     .appendingPathComponent("clip-icon-\(UUID().uuidString)", isDirectory: true)
-let iconsetDir = workDir.appendingPathComponent("AppIcon.iconset", isDirectory: true)
-try FileManager.default.createDirectory(at: iconsetDir, withIntermediateDirectories: true)
+try FileManager.default.createDirectory(at: workDir, withIntermediateDirectories: true)
 defer { try? FileManager.default.removeItem(at: workDir) }
 
 // 1. Full-bleed render of the light (default) appearance, large enough to downsample from
@@ -85,20 +81,6 @@ func renderCanvas(pixels: Int) -> Data {
     guard let png = rep.representation(using: .png, properties: [:]) else { fail("PNG encoding failed") }
     return png
 }
-
-// 3. Every size an .icns can carry
-let entries: [(String, Int)] = [
-    ("icon_16x16.png", 16), ("icon_16x16@2x.png", 32),
-    ("icon_32x32.png", 32), ("icon_32x32@2x.png", 64),
-    ("icon_128x128.png", 128), ("icon_128x128@2x.png", 256),
-    ("icon_256x256.png", 256), ("icon_256x256@2x.png", 512),
-    ("icon_512x512.png", 512), ("icon_512x512@2x.png", 1024),
-]
-for (name, pixels) in entries {
-    try renderCanvas(pixels: pixels).write(to: iconsetDir.appendingPathComponent(name))
-}
-run("/usr/bin/iconutil", ["-c", "icns", iconsetDir.path, "-o", icnsOutput])
-print("Wrote \(icnsOutput)")
 
 try FileManager.default.createDirectory(atPath: "docs", withIntermediateDirectories: true)
 try renderCanvas(pixels: 512).write(to: URL(fileURLWithPath: logoOutput))
