@@ -1,4 +1,4 @@
-.PHONY: all app run install dmg archive open clean icon
+.PHONY: all app run install dmg archive upload open clean icon
 
 all: app
 
@@ -14,6 +14,10 @@ install:
 # Signed Mac App Store .pkg in build/export (no upload).
 archive:
 	@./scripts/archive_appstore.sh
+
+# Same, then send it to App Store Connect (needs ASC_KEY_ID and ASC_ISSUER_ID)
+upload:
+	@./scripts/archive_appstore.sh --upload
 
 # Set SIGN_IDENTITY and NOTARY_PROFILE for a notarized release (see README)
 dmg:

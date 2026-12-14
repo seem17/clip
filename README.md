@@ -47,8 +47,7 @@ When you press **`⇧⌘V` (Shift + Cmd + V)**, Clip opens **only** a clean, dis
 Clip is an Xcode project (`Clip.xcodeproj`, Xcode 26+), bundle ID `com.seem.clip`, App Sandbox on.
 
 ### 1. Set your signing team (once)
-Open `Clip.xcodeproj` → **Clip** target → **Signing & Capabilities** → pick your team,
-or put your Team ID in `Config/Signing.xcconfig` (`DEVELOPMENT_TEAM = ABCDE12345`).
+The project is set to the author's team. To build it with yours, create `Config/Signing.local.xcconfig` (untracked) with `DEVELOPMENT_TEAM = ABCDE12345`, or `DEVELOPMENT_TEAM =` to sign ad hoc.
 
 ### 2. Build and Run
 Press **⌘R** in Xcode, or:
@@ -60,8 +59,11 @@ make install    # copy to ~/Applications
 ### 3. Mac App Store build
 ```bash
 make archive    # signed App Store .pkg in build/export (does not upload)
+ASC_KEY_ID=... ASC_ISSUER_ID=... make upload    # the same, then upload it
 ```
-Upload from Xcode Organizer (**Distribute App → App Store Connect**) or Transporter.
+This needs the **Apple Distribution** and **Mac Installer Distribution** certificates in your keychain, and the `Clip Mac App Store` provisioning profile installed (double-click it). Uploading also needs an App Store Connect API key in `~/.appstoreconnect/private_keys`, or use [Transporter](https://apps.apple.com/app/transporter/id1450874784) instead.
+
+Raise `CURRENT_PROJECT_VERSION` before every upload: App Store Connect rejects a build number it has already seen.
 
 ### 4. Grant Accessibility (for auto-paste)
 Clip opens its Settings on first launch. Auto-paste sends ⌘V to the app you were using, which macOS only allows once **Clip** is enabled in **System Settings › Privacy & Security › Accessibility**. Without it, picking an item still copies it, and you paste with ⌘V yourself. A grant given to an older build (`com.clip.app`) does not carry over.
