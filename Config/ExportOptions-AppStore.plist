@@ -7,7 +7,17 @@
 	<!-- "export" writes the .pkg locally; it never uploads. -->
 	<key>destination</key>
 	<string>export</string>
+	<!-- Manual: use the certificates and profile installed on this Mac -->
 	<key>signingStyle</key>
-	<string>automatic</string>
+	<string>manual</string>
+	<key>signingCertificate</key>
+	<string>Apple Distribution</string>
+	<key>installerSigningCertificate</key>
+	<string>3rd Party Mac Developer Installer</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.seem.clip</key>
+		<string>Clip Mac App Store</string>
+	</dict>
 </dict>
 </plist>

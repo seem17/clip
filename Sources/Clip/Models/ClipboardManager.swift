@@ -37,9 +37,9 @@ public final class ClipboardManager: ObservableObject {
     private var lastChangeCount: Int = 0
     private var timer: Timer?
     // Serial so saves land on disk in the order they were requested
-    private let persistQueue = DispatchQueue(label: "com.clip.persist", qos: .utility)
+    private let persistQueue = DispatchQueue(label: "com.seem.clip.persist", qos: .utility)
     // Keeps image file reads and hashing off the pasteboard poll timer
-    private let hashQueue = DispatchQueue(label: "com.clip.imagehash", qos: .utility)
+    private let hashQueue = DispatchQueue(label: "com.seem.clip.imagehash", qos: .utility)
 
     private let fileManager = FileManager.default
     private let appSupportURL: URL
@@ -189,10 +189,8 @@ public final class ClipboardManager: ObservableObject {
         // 1. Check for File URLs (before images: Finder also puts the file's icon on the pasteboard).
         // Temp/cache files are skipped here: screenshot tools pair real image data with a
         // throwaway file that may be deleted later, so the image bytes are the thing to keep.
+        // (handleFileURLCopy applies the 100MB limit itself)
         if let fileURL = fileURL, !isTemporaryLocation(fileURL) {
-            if isExceedingSizeLimit(urls: fileURLs) {
-                return
-            }
             handleFileURLCopy(fileURL, allURLs: fileURLs)
             return
         }
@@ -205,9 +203,6 @@ public final class ClipboardManager: ObservableObject {
 
         // 3. Temp/cache file with no image data alongside it
         if let fileURL = fileURL {
-            if isExceedingSizeLimit(urls: fileURLs) {
-                return
-            }
             handleFileURLCopy(fileURL, allURLs: fileURLs)
             return
         }
