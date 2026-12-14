@@ -24,6 +24,28 @@ public final class ClipSettings: ObservableObject {
         public var id: String { rawValue }
     }
 
+    // Palette size presets offered in Settings. The defaults must be among them,
+    // otherwise the pickers show an empty selection.
+    public static let widthPresets: [(label: String, value: CGFloat)] = [
+        ("Compact", 280), ("Standard", 320), ("Wide", 400)
+    ]
+    public static let heightPresets: [(label: String, value: CGFloat)] = [
+        ("Small", 340), ("Medium", 400), ("Large", 500)
+    ]
+    public static let defaultWindowWidth: CGFloat = 320
+    public static let defaultWindowHeight: CGFloat = 400
+
+    /// Snaps a stored size to the closest preset, so values saved by older builds
+    /// still match a picker entry.
+    private static func nearestPreset(
+        to stored: Double,
+        in presets: [(label: String, value: CGFloat)],
+        fallback: CGFloat
+    ) -> CGFloat {
+        guard stored > 0 else { return fallback }
+        return presets.min { abs($0.value - stored) < abs($1.value - stored) }?.value ?? fallback
+    }
+
     @Published public var appearanceMode: AppearanceMode {
         didSet {
             defaults.set(appearanceMode.rawValue, forKey: kAppearanceMode)
@@ -78,10 +100,16 @@ public final class ClipSettings: ObservableObject {
         self.autoPaste = defaults.object(forKey: kAutoPaste) != nil ? defaults.bool(forKey: kAutoPaste) : true
         self.playSounds = defaults.object(forKey: kPlaySounds) != nil ? defaults.bool(forKey: kPlaySounds) : false
         self.previewLines = defaults.object(forKey: kPreviewLines) != nil ? defaults.integer(forKey: kPreviewLines) : 2
-        let savedWidth = defaults.double(forKey: kWindowWidth)
-        self.windowWidth = savedWidth > 200 ? CGFloat(savedWidth) : 320
-        let savedHeight = defaults.double(forKey: kWindowHeight)
-        self.windowHeight = savedHeight > 200 ? CGFloat(savedHeight) : 400
+        self.windowWidth = Self.nearestPreset(
+            to: defaults.double(forKey: kWindowWidth),
+            in: Self.widthPresets,
+            fallback: Self.defaultWindowWidth
+        )
+        self.windowHeight = Self.nearestPreset(
+            to: defaults.double(forKey: kWindowHeight),
+            in: Self.heightPresets,
+            fallback: Self.defaultWindowHeight
+        )
     }
 
     public func resetToDefaults() {
@@ -90,7 +118,7 @@ public final class ClipSettings: ObservableObject {
         self.autoPaste = true
         self.playSounds = false
         self.previewLines = 2
-        self.windowWidth = 320
-        self.windowHeight = 400
+        self.windowWidth = Self.defaultWindowWidth
+        self.windowHeight = Self.defaultWindowHeight
     }
 }

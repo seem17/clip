@@ -6,13 +6,13 @@ Status as of 2026-12-14. Everything that can be done in the repo without a Mac i
 
 | Item | Where | Notes |
 | --- | --- | --- |
-| Xcode project, App Sandbox, hardened runtime | `Clip.xcodeproj`, `Config/` | Bundle ID `com.seem.clip`, automatic signing |
+| Xcode project, App Sandbox, hardened runtime | `Clip.xcodeproj`, `Config/` | Bundle ID `com.seem.clip`, team `Z9JVS4QYWT`. `make archive` re-signs with the Apple Distribution certificate and the `Clip Mac App Store` profile |
 | Version and build | `Clip.xcodeproj` build settings | `MARKETING_VERSION = 1.0.0`, `CURRENT_PROJECT_VERSION = 1`. Raise the build number for every upload |
 | Export compliance | `Info.plist` | `ITSAppUsesNonExemptEncryption = NO` (Clip uses no encryption), so App Store Connect won't ask on each build |
-| Category, copyright | `Info.plist` | Productivity; `© 2026 SEEM` |
+| Category, copyright | `Info.plist` | Productivity; `© 2026 SEEM. MIT License.` |
 | Usage strings | `Info.plist` | None needed. Clip uses no camera, microphone, contacts, Apple Events or files dialogs. Accessibility (for auto-paste) has no Info.plist string: macOS shows its own prompt |
 | Privacy manifest | `Sources/Clip/Resources/PrivacyInfo.xcprivacy` | No tracking, no collected data. Declares UserDefaults (reason `CA92.1`). File sizes are read with `URLResourceValues`, so no file-timestamp reason is needed |
-| App icon | `Assets.xcassets/AppIcon.appiconset` | All 10 macOS sizes present, 16×16 to 1024×1024, checked |
+| App icon | `Sources/Clip/Resources/AppIcon.icon` | Icon Composer icon; Xcode 26 compiles it and generates the flat sizes for macOS 13–15 |
 | History migration | `container-migration.plist` | Moves pre-sandbox history into the container on first launch |
 | Support page | `docs/index.html` | Served at `https://seem17.github.io/clip/` once Pages is on |
 | Privacy policy | `docs/privacy/index.html` | Served at `https://seem17.github.io/clip/privacy/` |
@@ -26,13 +26,13 @@ Status as of 2026-12-14. Everything that can be done in the repo without a Mac i
 
 ### On developer.apple.com
 
-- [ ] Join the Apple Developer Program, if you haven't.
-- [ ] Register the App ID `com.seem.clip` (Xcode can also do this for you on first Archive with automatic signing).
+- [ ] Register the App ID `com.seem.clip`, if it isn't yet.
+- [ ] Install the **Apple Distribution** and **Mac Installer Distribution** certificates in your keychain.
+- [ ] Create and install (double-click) a Mac App Store provisioning profile named exactly `Clip Mac App Store`; `Config/ExportOptions-AppStore.plist` looks for that name.
 
 ### In Xcode on a Mac
 
-- [ ] Open `Clip.xcodeproj` → Clip target → Signing & Capabilities → pick your team (or set `DEVELOPMENT_TEAM` in `Config/Signing.xcconfig`).
-- [ ] Build and run once (⌘R). Fix any build errors: the project was written without a Mac, so this is its first real build.
+- [ ] Use Xcode 26 or later (needed for the `.icon` app icon). Build and run once (⌘R).
 - [ ] Confirm `PrivacyInfo.xcprivacy` and `container-migration.plist` end up in `Clip.app/Contents/Resources` (they should, through the synchronized `Sources/Clip` folder).
 - [ ] Test in the sandboxed build:
   - [ ] ⇧⌘V opens the list from any app.
@@ -41,7 +41,7 @@ Status as of 2026-12-14. Everything that can be done in the repo without a Mac i
   - [ ] Launch at Login turns on and off.
   - [ ] On macOS 26, watch for a system prompt about Clip reading the clipboard. Apple [announced](https://www.macrumors.com/2025/05/12/apple-mac-apps-clipboard-change/) alerts for apps that read the pasteboard without user action; if one appears, allow it and mention it on the support page.
 - [ ] Take 1 to 3 screenshots at 1440×900 or 2880×1800 (plan in `AppStore/listing.md`).
-- [ ] **Product → Archive**, then **Distribute App → App Store Connect → Upload** (or `make archive` and upload the `.pkg` with Transporter). Validation will flag any icon or signing problem here.
+- [ ] `make archive`, then upload `build/export/Clip.pkg` with Transporter, or run `ASC_KEY_ID=… ASC_ISSUER_ID=… make upload`. Validation will flag any icon or signing problem here.
 
 ### In App Store Connect
 
