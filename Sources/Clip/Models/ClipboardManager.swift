@@ -361,8 +361,10 @@ public final class ClipboardManager: ObservableObject {
         }
 
         if !isDirectory.boolValue {
-            let attrs = try? fileManager.attributesOfItem(atPath: url.path)
-            return (attrs?[.size] as? Int64) ?? 0
+            // URLResourceValues, not attributesOfItem: the latter is a "required reason"
+            // file-timestamp API that would need its own privacy manifest entry.
+            let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
+            return Int64(size ?? 0)
         }
 
         // Folder size calculation: recursively accumulate regular file sizes

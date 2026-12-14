@@ -31,8 +31,8 @@ kbd{font:inherit;font-size:.9em;padding:1px 6px;border:1px solid var(--line);bor
 <p>Clip does not collect, send or share any of your data. Everything stays on your Mac.</p>
 
 <h2>Data stored on your Mac</h2>
-<p>To show your clipboard history, Clip saves the items you copy: text, links, images and file paths. They are kept in Clip's folder in your Mac's Application Support folder. Your settings are kept in the app's preferences on your Mac.</p>
-<p>Clip keeps up to the number of items you choose in Settings. You can delete any item, or clear your whole history in Settings, at any time. Deleting Clip and its Application Support folder removes everything.</p>
+<p>To show your clipboard history, Clip saves the items you copy: text, links, images and file paths. They are kept inside Clip's own sandboxed container on your Mac (<code>~/Library/Containers/com.seem.clip</code>), which other apps cannot read. Your settings are kept in the app's preferences on your Mac.</p>
+<p>Clip keeps up to the number of items you choose in Settings. You can delete any item, or clear your whole history in Settings, at any time. Deleting Clip and its container folder removes everything.</p>
 
 <h2>No network, no tracking</h2>
 <p>Clip does not connect to the internet. It has no accounts, no analytics, no ads and no tracking. When Clip marks an item as a link, it only reads the text on your Mac and does not open it.</p>

@@ -58,6 +58,7 @@ make install    # copy to ~/Applications
 make archive    # signed App Store .pkg in build/export (does not upload)
 ```
 Upload from Xcode Organizer (**Distribute App → App Store Connect**) or Transporter.
+See [APPSTORE.md](APPSTORE.md) for the submission checklist and [AppStore/listing.md](AppStore/listing.md) for the listing copy.
 
 > **Auto-paste** needs Accessibility: System Settings → Privacy & Security → Accessibility → enable **Clip**.
 > A grant given to an older build (`com.clip.app`, ad-hoc signed) does not carry over.
@@ -88,6 +89,7 @@ Clip/
     ├── Resources/
     │   ├── Info.plist
     │   ├── Assets.xcassets     # AppIcon
+    │   ├── PrivacyInfo.xcprivacy # Privacy manifest (no data collected)
     │   └── container-migration.plist # Moves pre-sandbox history into the container
     ├── Services/
     │   ├── HotkeyManager.swift # Carbon RegisterEventHotKey for ⇧⌘V
