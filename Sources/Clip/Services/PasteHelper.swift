@@ -61,13 +61,17 @@ public struct PasteHelper {
         keyUp.post(tap: .cgSessionEventTap)
     }
 
+    /// Clip only posts a ⌘V keystroke, so it asks for the narrow "post event"
+    /// permission (listed under Accessibility in System Settings) and never calls
+    /// the AX APIs. App Review rejects apps that use Accessibility APIs for
+    /// non-accessibility purposes (Guideline 2.4.5), and those APIs don't work
+    /// under App Sandbox anyway. This is also the same check simulateCmdV() uses,
+    /// so Settings can't report "granted" while paste is skipped.
     public static var isAccessibilityGranted: Bool {
-        return AXIsProcessTrusted() || CGPreflightPostEventAccess()
+        return CGPreflightPostEventAccess()
     }
 
     public static func promptForAccessibility() {
-        let options: NSDictionary = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-        _ = AXIsProcessTrustedWithOptions(options)
         _ = CGRequestPostEventAccess()
 
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!

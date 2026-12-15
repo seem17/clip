@@ -59,6 +59,9 @@ public final class ClipSettings: ObservableObject {
         }
     }
 
+    // Off by default: auto-paste posts a synthetic ⌘V, which needs the user's
+    // Accessibility (post-event) grant. Keeping it opt-in lowers the App Review
+    // risk under Guideline 2.4.5. Users who already chose a value keep it.
     @Published public var autoPaste: Bool {
         didSet {
             defaults.set(autoPaste, forKey: kAutoPaste)
@@ -97,7 +100,7 @@ public final class ClipSettings: ObservableObject {
             self.appearanceMode = .system
         }
         self.historyLimit = defaults.object(forKey: kHistoryLimit) != nil ? defaults.integer(forKey: kHistoryLimit) : 30
-        self.autoPaste = defaults.object(forKey: kAutoPaste) != nil ? defaults.bool(forKey: kAutoPaste) : true
+        self.autoPaste = defaults.object(forKey: kAutoPaste) != nil ? defaults.bool(forKey: kAutoPaste) : false
         self.playSounds = defaults.object(forKey: kPlaySounds) != nil ? defaults.bool(forKey: kPlaySounds) : false
         self.previewLines = defaults.object(forKey: kPreviewLines) != nil ? defaults.integer(forKey: kPreviewLines) : 2
         self.windowWidth = Self.nearestPreset(
@@ -115,7 +118,7 @@ public final class ClipSettings: ObservableObject {
     public func resetToDefaults() {
         self.appearanceMode = .system
         self.historyLimit = 30
-        self.autoPaste = true
+        self.autoPaste = false
         self.playSounds = false
         self.previewLines = 2
         self.windowWidth = Self.defaultWindowWidth

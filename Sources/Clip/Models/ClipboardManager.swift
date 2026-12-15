@@ -67,7 +67,9 @@ public final class ClipboardManager: ObservableObject {
     }
 
     public init() {
-        let defaultBase = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        // No force-unwrap: this runs on the launch path, before any UI exists
+        let defaultBase = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fileManager.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support", isDirectory: true)
         var resolvedDir = defaultBase.appendingPathComponent("Clip", isDirectory: true)
 
         // Verify or fallback if Application Support cannot be created
@@ -659,6 +661,23 @@ public final class ClipboardManager: ObservableObject {
             }
         } catch {
             print("Failed to load clipboard items: \(error)")
+            // The next save would overwrite the unreadable file with an empty
+            // history. Set it aside first so the user's data is not lost for good.
+            preserveUnreadableHistory()
+        }
+    }
+
+    private func preserveUnreadableHistory() {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        let backupURL = appSupportURL.appendingPathComponent(
+            "clipboard_history.unreadable-\(formatter.string(from: Date())).json"
+        )
+        do {
+            try fileManager.moveItem(at: storageFileURL, to: backupURL)
+        } catch {
+            print("Failed to set aside unreadable clipboard history: \(error)")
         }
     }
 }
