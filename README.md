@@ -62,6 +62,7 @@ make archive    # signed App Store .pkg in build/export (does not upload)
 ASC_KEY_ID=... ASC_ISSUER_ID=... make upload    # the same, then upload it
 ```
 This needs the **Apple Distribution** and **Mac Installer Distribution** certificates in your keychain, and the `Clip Mac App Store` provisioning profile installed (double-click it). Uploading also needs an App Store Connect API key in `~/.appstoreconnect/private_keys`, or use [Transporter](https://apps.apple.com/app/transporter/id1450874784) instead.
+See [APPSTORE.md](APPSTORE.md) for the submission checklist and [AppStore/listing.md](AppStore/listing.md) for the listing copy.
 
 Raise `CURRENT_PROJECT_VERSION` before every upload: App Store Connect rejects a build number it has already seen.
 
@@ -117,6 +118,7 @@ Clip/
     ├── Resources/
     │   ├── Info.plist
     │   ├── AppIcon.icon        # Icon Composer source, compiled by Xcode
+    │   ├── PrivacyInfo.xcprivacy # Privacy manifest (no data collected)
     │   └── container-migration.plist # Moves pre-sandbox history into the container
     ├── Services/
     │   ├── HotkeyManager.swift # Carbon RegisterEventHotKey for ⇧⌘V
