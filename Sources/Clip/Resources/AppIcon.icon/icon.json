@@ -1,34 +1,26 @@
 {
   "fill": {
-    "automatic-gradient": "display-p3:0.15686,0.44706,0.98039,1.00000"
+    "automatic-gradient": "display-p3:0.17,0.18,0.22,1.0"
   },
   "groups": [
     {
       "layers": [
         {
           "glass": true,
-          "image-name": "clip.svg",
-          "name": "clip",
+          "image-name": "lines.svg",
+          "name": "lines",
           "position": {
             "scale": 1,
             "translation-in-points": [
               0,
               0
             ]
-          },
-          "fill-specializations": [
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
+          }
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.5
+        "opacity": 0.3
       },
       "translucency": {
         "enabled": false,
@@ -55,8 +47,8 @@
         "opacity": 0.5
       },
       "translucency": {
-        "enabled": true,
-        "value": 0.15
+        "enabled": false,
+        "value": 0.0
       }
     },
     {
@@ -80,7 +72,7 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.4
+        "value": 0.3
       }
     }
   ],
