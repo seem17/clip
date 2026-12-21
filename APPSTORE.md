@@ -7,7 +7,7 @@ Status as of 2026-12-15. The repo, signing and App Store Connect setup are done,
 | Item | Where | Notes |
 | --- | --- | --- |
 | Xcode project, App Sandbox, hardened runtime | `Clip.xcodeproj`, `Config/` | Bundle ID `com.seem.clip`, team `Z9JVS4QYWT`. `make archive` re-signs with the Apple Distribution certificate and the `Clip Mac App Store` profile |
-| Version and build | `Clip.xcodeproj` build settings | `MARKETING_VERSION = 1.0.0`, `CURRENT_PROJECT_VERSION = 3`. Raise the build number for every upload |
+| Version and build | `Clip.xcodeproj` build settings | `MARKETING_VERSION = 1.0.0`, `CURRENT_PROJECT_VERSION = 4`. Raise the build number for every upload |
 | Export compliance | `Info.plist` | `ITSAppUsesNonExemptEncryption = NO` (Clip uses no encryption), so App Store Connect won't ask on each build |
 | Category, copyright | `Info.plist` | Productivity; `© 2026 SEEM. MIT License.` |
 | Usage strings | `Info.plist` | None needed. Clip uses no camera, microphone, contacts, Apple Events or files dialogs. Accessibility (for auto-paste) has no Info.plist string: macOS shows its own prompt |
